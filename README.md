@@ -1,27 +1,46 @@
 # How to Reformat an External Drive as ext4
 
 ## Summary
-This is a short write-up of the steps I took to reformat a newly purchased external hard disk drive as ext4. The commands used and their output, as well as short explanations of each step, are included here. This is not meant to be an in-depth or all-comprehensive guide, and the process of reformatting a drive may vary based on the hardware and operating system used.
+
+This is a short write-up of the steps I took to reformat a newly purchased external hard disk drive as ext4. The commands used and their output, as well as short explanations of each step, are included here. This is not meant to be a super in-depth guide, and the process of reformatting may vary based on the drive and operating system used.
 
 ## Specs
+
 HDD: Western Digital Elements Desktop HDD Storage - 8TB (WDBWLG0080HBK-NESN)
-Computer:
-Operating System:
+
+Operating System: Linux Mint 21.3
 
 ## Formatting the Drive
+
 ### Setup
-Make sure the drive that is going to be reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process must have the necessary permissions to run these commands.
+
+Make sure the drive that is going to be reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process should have the necessary permissions to run these commands.
 
 ### Identifying Target Hard Drive
+
 The first step in reformatting a drive is finding its name on the system.
 
 This command lists all available drives:
 
-`sudo fdisk -l
+```
+sudo fdisk -l
+```
 
 Example output:
 
 ```
+Disk /dev/sda: 238.47 GiB, 256060514304 bytes, 500118192 sectors
+Disk model: Micron 1100 SATA
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: gpt
+Disk identifier: 915369F3-449A-4004-9655-2D4942328076
+
+Device       Start       End   Sectors  Size Type
+/dev/sda1     2048   1050623   1048576  512M EFI System
+/dev/sda2  1050624 500117503 499066880  238G Linux filesystem
+
 Disk /dev/sdb: 7.28 TiB, 8001529315328 bytes, 15627986944 sectors
 Disk model: Elements 25A3   
 Units: sectors of 1 * 512 = 512 bytes
@@ -34,23 +53,27 @@ Device     Start         End     Sectors  Size Type
 /dev/sdb1   2048 15627984895 15627982848  7.3T Microsoft basic data
 ```
 
-From this list, the target hard drive can be located based on its model, size, and partitions. In this case, the target drive is a WD Elements 8TB drive, and its been given the name "/dev/sdb" on this system.
+From this list, the target hard drive can be located based on its model, size, and partitions. In this case, the target drive is a WD Elements 8TB drive, and it's been given the name "/dev/sdb".
 
-The output of "sudo fdisk -l" will include ALL drives, internal and external, on the system, so it's worth taking the time to really make sure that the entry in the list matches up with the drive being targeted for reformatting, especially if there are many drives connected to the system.
+The output of "sudo fdisk -l" will include ALL drives it can find, internal and external, so it's worth taking the time to make sure that the entry in the list matches up with the drive being targeted for reformatting, especially if there are many drives connected to the system.
 
 ### Partitioning
-Once the name of the target drive has been found (again, "/dev/sdb" in this case), the old partition on the drive can be deleted, and a new partition can be created in its place.
 
-In some cases, the old partition may not need to be deleted first. Depending on how it was originally set up, and what it's going to be used for after reformatting, it may not even need to be partitioned at all. However, because this guide covers the process of reformatting a drive, which was originally partitioned and formatted to work with Windows, as ext4, which is a Linux filesystem, partitioning is a necessary step in this case.
+Once the name of the target drive has been found, a new partition table can be created, and the drive can be partitioned as needed. For this guide, a single new partition will be made that covers the entire drive.
 
-The old partition will be deleted, and a single new partition will be created that covers the entire drive. The old partition, and all the data inside it, will be PERMANENTLY erased during this process.
+Creating a new partition table and partitioning the drive are not strictly required in all cases. This guide covers the process of reformatting a drive, which was originally partitioned and formatted to work with Windows, as ext4, which is a Linux filesystem, so partitioning WILL be a necessary step in this specific case.
 
-#### Deleting the Old Partition
-To begin the process of deleting the old partition, use the following command (again, note that this will PERMANENTLY delete the partition AND its data):
+Creating a new partition table will PERMANENTLY DELETE ALL THE OLD PARTITIONS AND DATA ON THE DISK. Once this process is finished, it can't be undone.
 
-`sudo gdisk /dev/sdb
+#### Creating the Partition Table
+To begin the partition table creation process, use the following command (again, note that this will PERMANENTLY delete the existing partitions and data on the drive):
 
-Example output: 
+```
+sudo gdisk [DRIVE_NAME]
+```
+
+Example output:
+
 ```
 GPT fdisk (gdisk) version 1.0.8
 
@@ -65,46 +88,177 @@ Found valid GPT with protective MBR; using GPT.
 Command (? for help):
 ```
 
-From here, type "o" and hit enter to initiate the creation of a new partition table, which will delete the old partition:
+From here, type "o" and hit enter to initiate the creation of a new partition table:
 
-`Command (? for help): o
+```
+Command (? for help): o
+This option deletes all partitions and creates a new protective MBR.
+Proceed? (Y/N)
+```
 
 Example output:
 
 ```
 This option deletes all partitions and creates a new protective MBR.
-Proceed? (Y/N):
+Proceed? (Y/N)
 ```
 
-From here, type "Y" to confirm the creation of a new partition table (THIS WILL DELETE ALL OLD PARTITIONS AND DATA ON THE DISK):
+Type "Y" and hit enter to confirm:
 
+```
+Proceed? (Y/N): Y
+```
 
+If there were no issues, you should see no additional output, and be prompted for a command again:
 
-`Partition number (1-128, default 1):
+```
+Proceed? (Y/N): Y
 
-Type "1", because this is the only partition that is going to be on the disk.
+Command (? for help): 
+```
 
+Finally, type "w" and hit enter to confirm the changes, and then provide a final confirmation by typing "Y" and hitting enter to write them to the physical disk on the drive (this will be the necessary final step in all gdisk commands):
 
+```
+Command (? for help): w
 
-From here, type "n", which will indicate to the gdisk utility that we want to create a new partition on this disk:
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
 
+Do you want to proceed? (Y/N): y
+OK; writing new GUID partition table (GPT) to /dev/sdb.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+```
 
+If the new partition table was created successfully on the drive, then the output should look similar to the output above. Altogether, the output of running "sudo gdisk \[DRIVE NAME\]" and going through the steps should resemble:
 
+```
+GPT fdisk (gdisk) version 1.0.8
 
+Partition table scan:
+  MBR: protective
+  BSD: not present
+  APM: not present
+  GPT: present
 
+Found valid GPT with protective MBR; using GPT.
 
+Command (? for help): o
+This option deletes all partitions and creates a new protective MBR.
+Proceed? (Y/N): Y
 
+Command (? for help): w
 
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
 
+Do you want to proceed? (Y/N): y
+OK; writing new GUID partition table (GPT) to /dev/sdb.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+```
 
+#### Creating a New Partition
+To begin creating a new partition, again use the command:
 
-ommand (? for help): N
+```
+sudo gdisk [DRIVE_NAME]
+```
+
+Then, type "n" and hit enter:
+
+```
+Command (? for help): n
+Partition number (1-128, default 1):
+```
+
+For this guide, this is the first and only partition that will be created on the disk, so type "1" and hit enter (it's usually recommended to choose the default partition number chosen by gdisk):
+
+```
 Partition number (1-128, default 1): 1
-First sector (34-15627986910, default = 2048) or {+-}size{KMGTP}: 
-Last sector (2048-15627986910, default = 15627986910) or {+-}size{KMGTP}: 
+First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
+```
+
+This step is requesting at which sector should the partition start. For this guide, it's fine to set this as the default by just hitting enter:
+
+```
+First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}: 
+Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}:
+```
+
+This step is requesting at which sector should the partition end. Again, just set this as the default value by hitting enter:
+
+```
+Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}: 
+Current type is 8300 (Linux filesystem)
+Hex code or GUID (L to show codes, Enter = 8300):
+```
+
+This step is asking what type of filesystem this partition will be used for. The default value is linux, and the filesystem that's going to be used is ext4, a Linux filesystem, so the default can again just be accepted by hitting enter:
+
+```
+Hex code or GUID (L to show codes, Enter = 8300): 
+Changed type of partition to 'Linux filesystem'
+
+Command (? for help):
+```
+
+If this process was completed successfully, the output should resemble the output above. The last step is to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
+
+```
+Command (? for help): w
+
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
+
+Do you want to proceed? (Y/N): y
+OK; writing new GUID partition table (GPT) to /dev/sdb.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+```
+
+Altogether, the output of this process should resemble:
+
+```
+GPT fdisk (gdisk) version 1.0.8
+
+Partition table scan:
+  MBR: protective
+  BSD: not present
+  APM: not present
+  GPT: present
+
+Found valid GPT with protective MBR; using GPT.
+
+Command (? for help): n
+Partition number (1-128, default 1): 1
+First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}: 
+Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}: 
 Current type is 8300 (Linux filesystem)
 Hex code or GUID (L to show codes, Enter = 8300): 
 Changed type of partition to 'Linux filesystem'
+
+Command (? for help): w
+
+Final checks complete. About to write GPT data. THIS WILL OVERWRITE EXISTING
+PARTITIONS!!
+
+Do you want to proceed? (Y/N): y
+OK; writing new GUID partition table (GPT) to /dev/sdb.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+```
+
+
 
 sudo mkfs.ext4 -T largefile -m 1 /dev/sdb1
 
