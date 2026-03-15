@@ -6,27 +6,27 @@ This is a short write-up of the steps I took to reformat a newly purchased exter
 
 ## Specs
 
-HDD: Western Digital Elements Desktop HDD Storage - 8TB (WDBWLG0080HBK-NESN)
+**HDD**: Western Digital Elements Desktop HDD Storage - 8TB (WDBWLG0080HBK-NESN)
 
-Operating System: Linux Mint 21.3
+**Operating System**: Linux Mint 21.3
 
 ## Formatting the Drive
 
-### Setup
+### *1* Setup
 
 Make sure the drive that is going to be reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process should have the necessary permissions to run these commands.
 
-### Identifying Target Hard Drive
+### *2* Identifying Target Hard Drive
 
 The first step in reformatting a drive is finding its name on the system.
 
-This command lists all available drives:
+This command prints a detailed list of all available drives:
 
 ```
 sudo fdisk -l
 ```
 
-Example output:
+Running it should produce output similar to the following, which can be used to find the target drive:
 
 ```
 Disk /dev/sda: 238.47 GiB, 256060514304 bytes, 500118192 sectors
@@ -53,26 +53,26 @@ Device     Start         End     Sectors  Size Type
 /dev/sdb1   2048 15627984895 15627982848  7.3T Microsoft basic data
 ```
 
-From this list, the target hard drive can be located based on its model, size, and partitions. In this case, the target drive is a WD Elements 8TB drive, and it's been given the name "/dev/sdb".
+From this list, a hard drive can be located based on its model, size, and partitions. In this case, the target drive is a WD Elements 8TB drive, and it's been given the name "**/dev/sdb**".
 
-The output of "sudo fdisk -l" will include ALL drives it can find, internal and external, so it's worth taking the time to make sure that the entry in the list matches up with the drive being targeted for reformatting, especially if there are many drives connected to the system.
+> **NOTE:** The output of `sudo fdisk -l` will include ALL drives it can find, internal and external, so it's worth taking the time to make sure that the entry in the list matches up with the drive being targeted for reformatting, especially if there are many drives connected to the system.
 
-### Partitioning
+### *3* Partitioning
 
-Once the name of the target drive has been found, a new partition table can be created, and the drive can be partitioned as needed. For this guide, a single new partition will be made that covers the entire drive.
+Once the name of the target drive has been found, a new partition table can be created, and the drive can be partitioned as needed. For the purposes of this guide, a single new partition will be made that covers the entire drive.
 
-Creating a new partition table and partitioning the drive are not strictly required in all cases. This guide covers the process of reformatting a drive, which was originally partitioned and formatted to work with Windows, as ext4, which is a Linux filesystem, so partitioning WILL be a necessary step in this specific case.
+Creating a new partition table and partitioning the drive are not strictly required steps in all cases. This guide covers the process of reformatting a drive, which was originally partitioned and formatted to work with Windows, as ext4, which is a Linux filesystem, so partitioning WILL be necessary in this specific case.
 
-Creating a new partition table will PERMANENTLY DELETE ALL THE OLD PARTITIONS AND DATA ON THE DISK. Once this process is finished, it can't be undone.
+> **WARNING:** Creating a new partition table **WILL PERMANENTLY DELETE ALL THE OLD PARTITIONS AND DATA ON THE DISK**. Once this process has been completed, it can't be undone.
 
-#### Creating the Partition Table
-To begin the partition table creation process, use the following command (again, note that this will PERMANENTLY delete the existing partitions and data on the drive):
+#### *3.1* Creating the Partition Table
+To begin the partition table creation process, use the following command (again, note that this process will **PERMANENTLY** delete the existing partitions and data on the drive):
 
 ```
 sudo gdisk [DRIVE_NAME]
 ```
 
-Example output:
+Running it will start the `gdisk` utility for the drive, and prompt for a command to continue:
 
 ```
 GPT fdisk (gdisk) version 1.0.8
@@ -96,20 +96,7 @@ This option deletes all partitions and creates a new protective MBR.
 Proceed? (Y/N)
 ```
 
-Example output:
-
-```
-This option deletes all partitions and creates a new protective MBR.
-Proceed? (Y/N)
-```
-
-Type "Y" and hit enter to confirm:
-
-```
-Proceed? (Y/N): Y
-```
-
-If there were no issues, you should see no additional output, and be prompted for a command again:
+Type "Y" and hit enter to confirm. If there were no issues, there should see no additional output, and `gdisk` will again prompt for a command to continue:
 
 ```
 Proceed? (Y/N): Y
@@ -117,7 +104,9 @@ Proceed? (Y/N): Y
 Command (? for help): 
 ```
 
-Finally, type "w" and hit enter to confirm the changes, and then provide a final confirmation by typing "Y" and hitting enter to write them to the physical disk on the drive (this will be the necessary final step in all gdisk commands):
+At this point, the changes to the drive have not actually been committed yet. `gdisk` requires a final confirmation step to write the changes.
+
+To write the changes, type "w" and hit enter, then provide a final confirmation by typing "Y" and hitting enter again (this will be the necessary final step in all gdisk commands):
 
 ```
 Command (? for help): w
@@ -133,7 +122,7 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-If the new partition table was created successfully on the drive, then the output should look similar to the output above. Altogether, the output of running "sudo gdisk \[DRIVE NAME\]" and going through the steps should resemble:
+If the new partition table was created successfully on the drive, then the final output should look similar to the output above. Altogether, the total output of running `sudo gdisk [DRIVE NAME]` and going through the listed steps should resemble:
 
 ```
 GPT fdisk (gdisk) version 1.0.8
