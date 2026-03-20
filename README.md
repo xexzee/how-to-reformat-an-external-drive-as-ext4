@@ -152,7 +152,7 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-#### *3.2* Creating a New Partition
+#### [3.3.2] Creating a New Partition
 To begin creating a new partition, again use the command:
 
 ```
@@ -166,12 +166,14 @@ Command (? for help): n
 Partition number (1-128, default 1):
 ```
 
-For this guide, this is the first and only partition that will be created on the disk, so type "1" and hit enter (it's usually recommended to choose the default partition number chosen by gdisk):
+For this guide, this is the first and only partition that will be created on the disk, so type "1", or leave the field blank to use the default value which is also "1", and hit enter (it's usually recommended to choose the default partition number chosen by gdisk for this step):
 
 ```
 Partition number (1-128, default 1): 1
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
 ```
+
+
 
 This step is requesting at which sector should the partition start. For this guide, it's fine to set this as the default by just hitting enter:
 
@@ -179,6 +181,8 @@ This step is requesting at which sector should the partition start. For this gui
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}: 
 Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}:
 ```
+
+
 
 This step is requesting at which sector should the partition end. Again, just set this as the default value by hitting enter:
 
@@ -188,6 +192,8 @@ Current type is 8300 (Linux filesystem)
 Hex code or GUID (L to show codes, Enter = 8300):
 ```
 
+
+
 This step is asking what type of filesystem this partition will be used for. The default value is linux, and the filesystem that's going to be used is ext4, a Linux filesystem, so the default can again just be accepted by hitting enter:
 
 ```
@@ -196,6 +202,8 @@ Changed type of partition to 'Linux filesystem'
 
 Command (? for help):
 ```
+
+
 
 If this process was completed successfully, the output should resemble the output above. The last step is to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
 
@@ -247,11 +255,32 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
+### [3.4] Creating the ext4 Filesystem
 
+After the drive has been partitioned as necessary, a new ext4 filesystem can be created. Keep in mind that **this process targets a partition on the drive**, not the entire drive itself, so using the name of the specific partition being targeted is required here. The `sudo fdisk -l` command can again be used to find this information.
 
-sudo mkfs.ext4 -T largefile -m 1 /dev/sdb1
+#### [3.4.1] Identifying Target Partition
 
-Type "w" and hit enter to confirm that you want to commit the changes to the disk. THIS IS PERMANENT. YOU CANNOT UNDO THIS.
+As stated above, run the following command:
+
+```
+sudo fdisk -l
+```
+
+The output lists all drives on the system, as well as their partitions:
+
+```
+Disk /dev/sda: 238.47 GiB, 256060514304 bytes, 500118192 sectors
+Disk model: Micron 1100 SATA
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: gpt
+Disk identifier: 915369F3-449A-4004-9655-2D4942328076
+
+**Device       Start       End   Sectors  Size Type**
+**/dev/sda1     2048   1050623   1048576  512M EFI System**
+**/dev/sda2  1050624 500117503 499066880  238G Linux filesystem**
 
 Disk /dev/sdb: 7.28 TiB, 8001529315328 bytes, 15627986944 sectors
 Disk model: Elements 25A3   
@@ -261,8 +290,22 @@ I/O size (minimum/optimal): 4096 bytes / 4096 bytes
 Disklabel type: gpt
 Disk identifier: D4919D67-56C5-406A-82A6-0EDE9AA3EC8C
 
-Device     Start         End     Sectors  Size Type
-/dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem
+**Device     Start         End     Sectors  Size Type**
+**/dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem**
+```
 
- THIS WILL OVERWRITE EXISTING
-PARTITIONS!!
+The target drive, **/dev/sdb**, has only one partition on it (the one created in section \[]3.3.2\]), and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the partition that should be targeted when creating the new filesystem.
+
+#### [3.4.2] Formatting the Partition as ext4
+
+To format a partition as ext4, the following command can be used:
+
+```
+sudo mkfs.ext4 -T largefile -m 1 [PARTITION_NAME]
+```
+
+There are a couple optional switches used here to configure the filesystem upon creation:
++ `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
++ `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
+
+More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available at https://wiki.archlinux.org/title/Ext4.
