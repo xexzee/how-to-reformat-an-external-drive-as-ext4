@@ -173,7 +173,7 @@ Partition number (1-128, default 1): 1
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
 ```
 
-
+---
 
 This step is requesting at which sector should the partition start. For this guide, it's fine to set this as the default by just hitting enter:
 
@@ -182,7 +182,7 @@ First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
 Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}:
 ```
 
-
+---
 
 This step is requesting at which sector should the partition end. Again, just set this as the default value by hitting enter:
 
@@ -192,7 +192,7 @@ Current type is 8300 (Linux filesystem)
 Hex code or GUID (L to show codes, Enter = 8300):
 ```
 
-
+---
 
 This step is asking what type of filesystem this partition will be used for. The default value is linux, and the filesystem that's going to be used is ext4, a Linux filesystem, so the default can again just be accepted by hitting enter:
 
@@ -203,7 +203,7 @@ Changed type of partition to 'Linux filesystem'
 Command (? for help):
 ```
 
-
+---
 
 If this process was completed successfully, the output should resemble the output above. The last step is to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
 
@@ -305,7 +305,8 @@ sudo mkfs.ext4 -T largefile -m 1 [PARTITION_NAME]
 ```
 
 There are a couple optional switches used here to configure the filesystem upon creation:
+
 + `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
 + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
 
-More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available at https://wiki.archlinux.org/title/Ext4.
+More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the []Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
