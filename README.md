@@ -14,7 +14,7 @@ This is a short write-up of the steps I took to reformat a newly purchased exter
 
 ### [3.1] Setup
 
-Make sure the drive that is going to be reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process should have the necessary permissions to run these commands.
+Make sure the drive that's being reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process should have the necessary permissions to run these commands.
 
 ### [3.2] Identifying Target Hard Drive
 
@@ -63,11 +63,11 @@ Once the name of the target drive has been found, a new partition table can be c
 
 Creating a new partition table and partitioning the drive are not strictly required steps in all cases. This guide covers the process of reformatting a drive, which was originally partitioned and formatted to work with Windows, as ext4, which is a Linux filesystem, so partitioning WILL be necessary in this specific case.
 
-> **WARNING:** Creating a new partition table **WILL PERMANENTLY DELETE ALL OF THE OLD PARTITIONS AND DATA ON THE DISK**. Once this process is completed, it can't be undone.
+> **WARNING:** Creating a new partition table **WILL PERMANENTLY DELETE ALL OF THE OLD PARTITIONS ON THE DISK, AND MAY DELETE ALL OF THE EXISTING DATA ON THE DISK AS WELL**. Once this process is completed, it can't be undone.
 
 #### [3.3.1] Creating the Partition Table
 
-To begin the partition table creation process, use the following command (again, note that this process will **PERMANENTLY** delete the existing partitions and data on the drive):
+To begin the partition table creation process, use the following command (again, note that this will **PERMANENTLY** delete the existing partitions, and potentially the data in those partitions, on the drive):
 
 ```
 sudo gdisk [DRIVE_NAME]
@@ -107,7 +107,7 @@ Command (? for help):
 
 At this point, the changes to the drive have not been committed to the physical disk yet. A final confirmation step is required to actually write any changes.
 
-To commit the creation of a new partition table to the disk, type "w" and hit enter, then provide a final confirmation by typing "Y" and hitting enter again (this will be the necessary final step in all `gdisk` commands):
+To commit the creation of a new partition table to the disk, type "w" and hit enter, then provide a final confirmation by typing "Y" and hitting enter again (this will be the necessary final step for all `gdisk` commands in this guide):
 
 ```
 Command (? for help): w
@@ -123,7 +123,9 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-If the new partition table was created successfully, then the final output should look similar to the output above. Altogether, the total output of running `sudo gdisk [DRIVE NAME]` and going through the listed steps should resemble:
+If the new partition table was created successfully, then the final output should look similar to the output above.
+
+Altogether, the total output of running `sudo gdisk [DRIVE NAME]` and going through the listed steps should resemble:
 
 ```
 GPT fdisk (gdisk) version 1.0.8
@@ -153,9 +155,9 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-#### [3.3.2] Creating a New Partition
+#### [3.3.2] Creating the New Partition
 
-To begin creating a new partition on the drive, run the same command from the start of section \[3.3.1\]:
+To begin creating a new partition on the drive, run the same command from the start of section [[3.3.1]](#### [3.3.1] Creating the Partition Table):
 
 ```
 sudo gdisk [DRIVE_NAME]
@@ -185,7 +187,7 @@ Partition number (1-128, default 1): 1
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
 ```
 
-The number given here determines which sector on the disk the partition starts at. It's fine to set this as the default value by leaving the field blank and hitting enter. The next prompt will be for the *last* sector of the partition:
+The number given here determines which sector on the disk the partition starts at. It's fine to set this as the default value by leaving the field blank and hitting enter. The next prompt will be for the last sector of the partition:
 
 ```
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}: 
@@ -200,7 +202,7 @@ Current type is 8300 (Linux filesystem)
 Hex code or GUID (L to show codes, Enter = 8300):
 ```
 
-The number given here specifies what kind of filesystem will be used on this partition (Linux, Windows, etc). The given default value is "Linux filesystem". Because this guide covers formatting a drive as ext4, which *is* a Linux filesystem, the default can again just be accepted by typing nothing and hitting enter:
+The number given here specifies what kind of filesystem will be used on this partition (Linux, Windows, etc). The default value is "Linux filesystem", and because this guide covers formatting a drive as ext4, which *is* a Linux filesystem, the default can again just be accepted by typing nothing and hitting enter:
 
 ```
 Hex code or GUID (L to show codes, Enter = 8300): 
@@ -209,7 +211,7 @@ Changed type of partition to 'Linux filesystem'
 Command (? for help):
 ```
 
-If this process was completed successfully, the output should resemble the output above. The last step is again to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
+If this process was completed successfully, the output should resemble the output above, and `gdisk` should again prompt for a command. The final step is to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
 
 ```
 Command (? for help): w
@@ -226,7 +228,8 @@ The operation has completed successfully.
 ```
 
 If the partition was created successfully, the final output should look similar to the output above.
-Altogether, the total output of the partition creation process should resemble:
+
+Altogether, the total output of the process of creating a new partition should resemble:
 
 ```
 GPT fdisk (gdisk) version 1.0.8
@@ -262,7 +265,7 @@ The operation has completed successfully.
 
 ### [3.4] Creating the ext4 Filesystem
 
-After the drive has been partitioned as necessary, a new ext4 filesystem can be created. Keep in mind that **this process targets a partition on the drive**, not the entire drive itself, so using the name of the specific partition being targeted is required here. The `sudo fdisk -l` command can again be used to find this information.
+After the drive has been partitioned as necessary, a new ext4 filesystem can be created. **This process targets a partition on the drive**, not the entire drive itself, so using the name of the specific partition being targeted is required here. The `sudo fdisk -l` command can again be used to find this information.
 
 #### [3.4.1] Identifying Target Partition
 
@@ -299,19 +302,37 @@ Device     Start         End     Sectors  Size Type
 /dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem
 ```
 
-The target drive in this example, **/dev/sdb**, only has the one partition created in section \[]3.3.2\] on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
+The target drive in the example from section[3.2](### [3.2] Identifying Target Hard Drive), **/dev/sdb**, is seen here to only have the one partition created in section [3.3.2](#### [3.3.2] Creating the New Partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
 
 #### [3.4.2] Formatting the Partition as ext4
 
-To format a partition as ext4, the following command can be used:
+> **WARNING: THIS STEP WILL DEFINITELY DELETE ALL EXISTING DATA IN THE PARTITION THAT'S BEING FORMATTED. BACK UP ANYTHING YOU DON'T WANT TO LOSE!**
+
+In order to create a new filesystem, the drive that the target partition is on must be unmounted first. Unmounting a drive can usually be done through the system's file explorer GUI, or with the following command:
+
+```
+sudo umount [DRIVE_NAME]
+```
+
+If the drive was successfully unmounted using the command above, there should be no further output after running it.
+
+Once the target drive has been unmounted, it can be formatted with a new filesystem. To format a partition as ext4, the following command can be used (again, this **WILL** wipe out the old data in the target partition):
 
 ```
 sudo mkfs.ext4 -T largefile -m 1 [PARTITION_NAME]
 ```
 
-There are a couple optional switches used here to configure the filesystem upon creation:
+TODO: ADD OUTPUT OF MKFS.EXT4 COMMAND HERE
+
+There are a couple optional switches used here to configure the ext4 filesystem upon creation:
 
 + `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
 + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
 
-More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the []Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
+More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
+
+## [4] Final Notes
+
+Any of the steps above can be repeated any number of times for multiple drives and/or partitions. For example, a drive can set up to have 4 different partitions, and each partition can be formatted to use the ext4 filesystem. Or, 2 of the partitions could be ext4, and the other 2 could be partitioned as different filesystems, such as btrfs or ntfs (the process of which isn't covered in this guide). The process covered in this guide is pretty simple, but it can also be used as a starting point for more complex hard drive setups.
+
+The purpose of this guide is really mostly just so that I have something to look back on when I have to do something like this again in the future. It covers the specific process I used at the time, for my specific personal use case. There's a lot of really helpful online resources that cover filesystems and the process of formatting a hard drive, so if something important or useful isn't covered here, there's almost certainly someone out there who's created something that has! Good luck!
