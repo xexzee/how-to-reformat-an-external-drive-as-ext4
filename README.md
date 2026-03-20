@@ -66,10 +66,11 @@ Creating a new partition table and partitioning the drive are not strictly requi
 > **WARNING:** Creating a new partition table **WILL PERMANENTLY DELETE ALL OF THE OLD PARTITIONS AND DATA ON THE DISK**. Once this process is completed, it can't be undone.
 
 #### [3.3.1] Creating the Partition Table
+
 To begin the partition table creation process, use the following command (again, note that this process will **PERMANENTLY** delete the existing partitions and data on the drive):
 
 ```
-sudo gdisk [*DRIVE_NAME*]
+sudo gdisk [DRIVE_NAME]
 ```
 
 Running it will start the `gdisk` utility for the given drive name, and prompt for a command in order to continue:
@@ -93,7 +94,7 @@ From here, type "o" and hit enter to initiate the creation of a new partition ta
 ```
 Command (? for help): o
 This option deletes all partitions and creates a new protective MBR.
-Proceed? (Y/N)
+Proceed? (Y/N):
 ```
 
 Type "Y" and hit enter to confirm. If there were no issues, there should see no additional output, and `gdisk` will again prompt for a command:
@@ -153,38 +154,45 @@ The operation has completed successfully.
 ```
 
 #### [3.3.2] Creating a New Partition
-To begin creating a new partition, again use the command:
+
+To begin creating a new partition on the drive, run the same command from the start of section \[3.3.1\]:
 
 ```
 sudo gdisk [DRIVE_NAME]
 ```
 
-Then, type "n" and hit enter:
+Then, type "n" when prompted for a command and hit enter. This will start the partition creation process, and `gdisk` will begin prompting for information about the new partition, starting with the partition number:
 
 ```
+GPT fdisk (gdisk) version 1.0.8
+
+Partition table scan:
+  MBR: protective
+  BSD: not present
+  APM: not present
+  GPT: present
+
+Found valid GPT with protective MBR; using GPT.
+
 Command (? for help): n
 Partition number (1-128, default 1):
 ```
 
-For this guide, this is the first and only partition that will be created on the disk, so type "1", or leave the field blank to use the default value which is also "1", and hit enter (it's usually recommended to choose the default partition number chosen by gdisk for this step):
+For this guide, this is the first and only partition that will be created on the disk, so type "1", or leave the field blank to use the default value, and hit enter. `gdisk` will then prompt for the first sector of the partition:
 
 ```
 Partition number (1-128, default 1): 1
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}:
 ```
 
----
-
-This step is requesting at which sector should the partition start. For this guide, it's fine to set this as the default by just hitting enter:
+The number given here determines which sector on the disk the partition starts at. It's fine to set this as the default value by leaving the field blank and hitting enter. The next prompt will be for the *last* sector of the partition:
 
 ```
 First sector (34-3907029133, default = 2048) or {+-}size{KMGTP}: 
 Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}:
 ```
 
----
-
-This step is requesting at which sector should the partition end. Again, just set this as the default value by hitting enter:
+Again, just set this to the default by leaving the field blank and hitting enter. The final prompt will be for the filesystem type this partition will be used for:
 
 ```
 Last sector (2048-3907029133, default = 3907029133) or {+-}size{KMGTP}: 
@@ -192,9 +200,7 @@ Current type is 8300 (Linux filesystem)
 Hex code or GUID (L to show codes, Enter = 8300):
 ```
 
----
-
-This step is asking what type of filesystem this partition will be used for. The default value is linux, and the filesystem that's going to be used is ext4, a Linux filesystem, so the default can again just be accepted by hitting enter:
+The number given here specifies what kind of filesystem will be used on this partition (Linux, Windows, etc). The given default value is "Linux filesystem". Because this guide covers formatting a drive as ext4, which *is* a Linux filesystem, the default can again just be accepted by typing nothing and hitting enter:
 
 ```
 Hex code or GUID (L to show codes, Enter = 8300): 
@@ -203,9 +209,7 @@ Changed type of partition to 'Linux filesystem'
 Command (? for help):
 ```
 
----
-
-If this process was completed successfully, the output should resemble the output above. The last step is to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
+If this process was completed successfully, the output should resemble the output above. The last step is again to confirm and write the changes to disk by typing "w" and hitting enter, then "y" and enter:
 
 ```
 Command (? for help): w
@@ -221,7 +225,8 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-Altogether, the output of this process should resemble:
+If the partition was created successfully, the final output should look similar to the output above.
+Altogether, the total output of the partition creation process should resemble:
 
 ```
 GPT fdisk (gdisk) version 1.0.8
@@ -278,9 +283,9 @@ I/O size (minimum/optimal): 4096 bytes / 4096 bytes
 Disklabel type: gpt
 Disk identifier: 915369F3-449A-4004-9655-2D4942328076
 
-**Device       Start       End   Sectors  Size Type**
-**/dev/sda1     2048   1050623   1048576  512M EFI System**
-**/dev/sda2  1050624 500117503 499066880  238G Linux filesystem**
+Device       Start       End   Sectors  Size Type
+/dev/sda1     2048   1050623   1048576  512M EFI System
+/dev/sda2  1050624 500117503 499066880  238G Linux filesystem
 
 Disk /dev/sdb: 7.28 TiB, 8001529315328 bytes, 15627986944 sectors
 Disk model: Elements 25A3   
@@ -290,11 +295,11 @@ I/O size (minimum/optimal): 4096 bytes / 4096 bytes
 Disklabel type: gpt
 Disk identifier: D4919D67-56C5-406A-82A6-0EDE9AA3EC8C
 
-**Device     Start         End     Sectors  Size Type**
-**/dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem**
+Device     Start         End     Sectors  Size Type
+/dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem
 ```
 
-The target drive, **/dev/sdb**, has only one partition on it (the one created in section \[]3.3.2\]), and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the partition that should be targeted when creating the new filesystem.
+The target drive in this example, **/dev/sdb**, only has the one partition created in section \[]3.3.2\] on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
 
 #### [3.4.2] Formatting the Partition as ext4
 
