@@ -1,22 +1,37 @@
 # How to Reformat an External Drive as ext4
 
-## [1] Summary
+## Table of Contents
+
+- [Summary](#summary)
+- [Specs](#specs)
+- [Formatting the Drive](#formatting-the-drive)
+    - [Setup](#setup)
+    - [Identifying Target Hard Drive](#identifying-target-hard-drive)
+    - [Partitioning](#partitioning)
+        - [Creating the Partition Table](#creating-the-partition-table)
+        - [Creating the New Partition](#creating-the-new-partition)
+    - [Creating the ext4 Filesystem](#creating-the-ext4-filesystem)
+        - [Identifying Target Partition](#identifying-target-partition)
+        - [Formatting the Partition as ext4](#formatting-the-partition-as-ext4)
+- [Final Notes](#final-notes)
+
+## Summary
 
 This is a short write-up of the steps I took to reformat a newly purchased external hard disk drive as ext4. The commands used and their output, as well as short explanations of each step, are included here. This is not meant to be a super in-depth guide, and the process of reformatting may vary based on the drive and operating system used.
 
-## [2] Specs
+## Specs
 
 **HDD Model**: Western Digital Elements Desktop HDD Storage - 8TB (WDBWLG0080HBK-NESN)
 
 **Operating System**: Linux Mint 21.3
 
-## [3] Formatting the Drive
+## Formatting the Drive
 
-### [3.1] Setup
+### Setup
 
 Make sure the drive that's being reformatted is plugged in, powered on, and mounted on the system being used. Many of the following commands require admin/sudo privileges, and the user account being used for this process should have the necessary permissions to run these commands.
 
-### [3.2] Identifying Target Hard Drive
+### Identifying Target Hard Drive
 
 The first step in reformatting a drive is finding its name on the system.
 
@@ -57,7 +72,7 @@ From this list, a hard drive can be located based on its model, size, and partit
 
 > **NOTE:** The output of `sudo fdisk -l` will include all of the drives it can find, internal and external, so it's worth taking the time to make sure that the entry in the list matches up with the drive being targeted for reformatting, especially if there are many drives connected to the system.
 
-### [3.3] Partitioning
+### Partitioning
 
 Once the name of the target drive has been found, a new partition table can be created, and the drive can be partitioned as needed. For the purposes of this guide, a single new partition will be made that covers the entire drive.
 
@@ -65,7 +80,7 @@ Creating a new partition table and partitioning the drive are not strictly requi
 
 > **WARNING:** Creating a new partition table **WILL PERMANENTLY DELETE ALL OF THE OLD PARTITIONS ON THE DISK, AND MAY DELETE ALL OF THE EXISTING DATA ON THE DISK AS WELL**. Once this process is completed, it can't be undone.
 
-#### [3.3.1] Creating the Partition Table
+#### Creating the Partition Table
 
 To begin the partition table creation process, use the following command (again, note that this will **PERMANENTLY** delete the existing partitions, and potentially the data in those partitions, on the drive):
 
@@ -155,7 +170,7 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-#### [3.3.2] Creating the New Partition
+#### Creating the New Partition
 
 To begin creating a new partition on the drive, run the same command from the start of section [[3.3.1]](#3-3-1-creating-the-partition-table):
 
@@ -263,11 +278,11 @@ run partprobe(8) or kpartx(8)
 The operation has completed successfully.
 ```
 
-### [3.4] Creating the ext4 Filesystem
+### Creating the ext4 Filesystem
 
 After the drive has been partitioned as necessary, a new ext4 filesystem can be created. **This process targets a partition on the drive**, not the entire drive itself, so using the name of the specific partition being targeted is required here. The `sudo fdisk -l` command can again be used to find this information.
 
-#### [3.4.1] Identifying Target Partition
+#### Identifying Target Partition
 
 Run the following command:
 
@@ -304,7 +319,7 @@ Device     Start         End     Sectors  Size Type
 
 The target drive in the example from section [[3.2]](#3-2-identifying-target-hard-drive), **/dev/sdb**, is seen here to only have the one partition created in section [[3.3.2]](#3-3-2-creating-the-new-partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
 
-#### [3.4.2] Formatting the Partition as ext4
+#### Formatting the Partition as ext4
 
 > **WARNING: THIS STEP WILL DEFINITELY DELETE ALL EXISTING DATA IN THE PARTITION THAT'S BEING FORMATTED. BACK UP ANYTHING YOU DON'T WANT TO LOSE!**
 
@@ -356,7 +371,7 @@ If the final output looks similiar to the output above, then the drive has been 
 
 More detailed information about the switches used with `mkfs.ext4`, as well as the `mkfs.ext4` command and ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
 
-## [4] Final Notes
+## Final Notes
 
 Any of the steps above can be repeated any number of times for multiple drives and/or partitions. For example, a drive can set up to have 4 different partitions, and each partition can be formatted to use the ext4 filesystem. Or, 2 of the partitions could be ext4, and the other 2 could be partitioned as different filesystems, such as btrfs or ntfs (the process of which isn't covered in this guide). The process covered in this guide is pretty simple, but it can also be used as a starting point for more complex hard drive setups.
 
