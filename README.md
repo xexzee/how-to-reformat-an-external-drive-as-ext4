@@ -157,7 +157,7 @@ The operation has completed successfully.
 
 #### [3.3.2] Creating the New Partition
 
-To begin creating a new partition on the drive, run the same command from the start of section [[3.3.1]](#### [3.3.1] Creating the Partition Table):
+To begin creating a new partition on the drive, run the same command from the start of section [[3.3.1]](#3-3-1-creating-the-partition-table):
 
 ```
 sudo gdisk [DRIVE_NAME]
@@ -302,16 +302,16 @@ Device     Start         End     Sectors  Size Type
 /dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem
 ```
 
-The target drive in the example from section[3.2](### [3.2] Identifying Target Hard Drive), **/dev/sdb**, is seen here to only have the one partition created in section [3.3.2](#### [3.3.2] Creating the New Partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
+The target drive in the example from section [[3.2]](#3-2-identifying-target-hard-drive), **/dev/sdb**, is seen here to only have the one partition created in section [[3.3.2]](#3-3-2-creating-the-new-partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
 
 #### [3.4.2] Formatting the Partition as ext4
 
 > **WARNING: THIS STEP WILL DEFINITELY DELETE ALL EXISTING DATA IN THE PARTITION THAT'S BEING FORMATTED. BACK UP ANYTHING YOU DON'T WANT TO LOSE!**
 
-In order to create a new filesystem, the drive that the target partition is on must be unmounted first. Unmounting a drive can usually be done through the system's file explorer GUI, or with the following command:
+In order to create a new filesystem, the target partition must be unmounted first. Unmounting a partition can usually be done through the system's file explorer GUI, or with the following command:
 
 ```
-sudo umount [DRIVE_NAME]
+sudo umount [PARTITION_NAME]
 ```
 
 If the drive was successfully unmounted using the command above, there should be no further output after running it.
@@ -319,17 +319,41 @@ If the drive was successfully unmounted using the command above, there should be
 Once the target drive has been unmounted, it can be formatted with a new filesystem. To format a partition as ext4, the following command can be used (again, this **WILL** wipe out the old data in the target partition):
 
 ```
-sudo mkfs.ext4 -T largefile -m 1 [PARTITION_NAME]
+sudo mkfs.ext4 -T largefile -m 1 -L [FILESYSTEM_LABEL] [PARTITION_NAME] 
 ```
 
-TODO: ADD OUTPUT OF MKFS.EXT4 COMMAND HERE
+> **NOTE:** There are some optional switches used here to configure the ext4 filesystem upon creation:
+> 
+> + `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
+> + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
+> + `-L [FILESYSTEM_LABEL]` sets the label of the newly created filesystem. This label is the user-friendly name that's shown when accessing the filesystem through the terminal/file explorer.
+> More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
 
-There are a couple optional switches used here to configure the ext4 filesystem upon creation:
+If prompted for confirmation by `mkfs.ext4`, type "y" and hit enter:
 
-+ `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
-+ `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
+```
+mke2fs 1.46.5 (30-Dec-2021)
+/dev/sdb1 contains a ntfs file system labelled 'Elements'
+Proceed anyway? (y,N) y
+```
 
-More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
+The filesystem creation process should then continue, producing the following output if successful (this may take several minutes):
+
+```
+Creating filesystem with 1953497856 4k blocks and 7630976 inodes
+Filesystem UUID: 27617e6e-de80-4a80-8ff6-8f06b5a25a63
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208, 
+	4096000, 7962624, 11239424, 20480000, 23887872, 71663616, 78675968, 
+	102400000, 214990848, 512000000, 550731776, 644972544, 1934917632
+
+Allocating group tables: done                            
+Writing inode tables: done                            
+Creating journal (262144 blocks): done
+Writing superblocks and filesystem accounting information: done
+```
+
+If the final output looks similiar to the output above, then the drive has been properly formatted as ext4, and there should be no additional steps.
 
 ## [4] Final Notes
 
