@@ -328,7 +328,7 @@ There are some optional switches used here to configure the ext4 filesystem upon
 + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
 + `-L [FILESYSTEM_LABEL]` sets the label of the filesystem. This label is the user-friendly name that's shown when accessing the filesystem through the terminal/file explorer (it can be changed later if needed).
 
-> **NOTE:** More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
+More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
 
 If prompted for confirmation by `mkfs.ext4`, type "y" and hit enter:
 
