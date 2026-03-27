@@ -172,7 +172,7 @@ The operation has completed successfully.
 
 #### Creating the New Partition
 
-To begin creating a new partition on the drive, run the same command from the start of section [[3.3.1]](#3-3-1-creating-the-partition-table):
+To begin creating a new partition on the drive, run the same command from the start of [Creating the Partition Table](#creating-the-partition-table):
 
 ```
 sudo gdisk [DRIVE_NAME]
@@ -317,7 +317,7 @@ Device     Start         End     Sectors  Size Type
 /dev/sdb1   2048 15627986910 15627984863  7.3T Linux filesystem
 ```
 
-The target drive in the example from section [[3.2]](#3-2-identifying-target-hard-drive), **/dev/sdb**, is seen here to only have the one partition created in section [[3.3.2]](#3-3-2-creating-the-new-partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
+The target drive in the example from section [Identifying Target Hard Drive](#identifying-target-hard-drive), **/dev/sdb**, is seen here to only have the one partition created in section [Creating the New Partition](#creating-the-new-partition) on it, and it's been given the name **/dev/sdb1**. So, in this case, **/dev/sdb1** is the name of the  partition that should be targeted when creating the new filesystem.
 
 #### Formatting the Partition as ext4
 
