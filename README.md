@@ -269,7 +269,7 @@ After the drive has been partitioned as necessary, a new ext4 filesystem can be 
 
 #### [3.4.1] Identifying Target Partition
 
-As stated above, run the following command:
+Run the following command:
 
 ```
 sudo fdisk -l
@@ -308,26 +308,27 @@ The target drive in the example from section [[3.2]](#3-2-identifying-target-har
 
 > **WARNING: THIS STEP WILL DEFINITELY DELETE ALL EXISTING DATA IN THE PARTITION THAT'S BEING FORMATTED. BACK UP ANYTHING YOU DON'T WANT TO LOSE!**
 
-In order to create a new filesystem, the target partition must be unmounted first. Unmounting a partition can usually be done through the system's file explorer GUI, or with the following command:
+In order to create a new filesystem, the target partition must be unmounted. Unmounting a partition can usually be done through the system's file explorer GUI, or with the following command:
 
 ```
 sudo umount [PARTITION_NAME]
 ```
 
-If the drive was successfully unmounted using the command above, there should be no further output after running it.
+If the partition was successfully unmounted using the command above, there should be no further output after running it.
 
-Once the target drive has been unmounted, it can be formatted with a new filesystem. To format a partition as ext4, the following command can be used (again, this **WILL** wipe out the old data in the target partition):
+Once the target partition has been unmounted, it can be formatted with a new filesystem. To format a partition as ext4, the following command can be used (again, this **WILL** wipe out the old data in the target partition):
 
 ```
 sudo mkfs.ext4 -T largefile -m 1 -L [FILESYSTEM_LABEL] [PARTITION_NAME] 
 ```
 
-> **NOTE:** There are some optional switches used here to configure the ext4 filesystem upon creation:
-> 
-> + `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
-> + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
-> + `-L [FILESYSTEM_LABEL]` sets the label of the newly created filesystem. This label is the user-friendly name that's shown when accessing the filesystem through the terminal/file explorer.
-> More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
+There are some optional switches used here to configure the ext4 filesystem upon creation:
+
++ `-T largefile` sets the byte-per-inode ratio of the new filesystem. By default, the `mkfs.ext4` command sets a much lower ratio than the one specified by `largefile`, which is less optimal for storing larger files, or for drives with large storage capacities.
++ `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
++ `-L [FILESYSTEM_LABEL]` sets the label of the filesystem. This label is the user-friendly name that's shown when accessing the filesystem through the terminal/file explorer (it can be changed later if needed).
+
+> **NOTE:** More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
 
 If prompted for confirmation by `mkfs.ext4`, type "y" and hit enter:
 
