@@ -328,8 +328,6 @@ There are some optional switches used here to configure the ext4 filesystem upon
 + `-m 1` sets the percentage of filesystem space reserved for the super-user. By default, `mkfs.ext4` sets this to 5%, which is, again, not very optimal for large-capacity drives.
 + `-L [FILESYSTEM_LABEL]` sets the label of the filesystem. This label is the user-friendly name that's shown when accessing the filesystem through the terminal/file explorer (it can be changed later if needed).
 
-More detailed information about these switches, as well as `mkfs.ext4` and the ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
-
 If prompted for confirmation by `mkfs.ext4`, type "y" and hit enter:
 
 ```
@@ -355,6 +353,8 @@ Writing superblocks and filesystem accounting information: done
 ```
 
 If the final output looks similiar to the output above, then the drive has been properly formatted as ext4, and there should be no additional steps.
+
+More detailed information about the switches used with `mkfs.ext4`, as well as the `mkfs.ext4` command and ext4 filesystem in general, is available on the [Arch Linux Ext4 Wiki Page](https://wiki.archlinux.org/title/Ext4).
 
 ## [4] Final Notes
 
